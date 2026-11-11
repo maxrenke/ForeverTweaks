@@ -251,6 +251,22 @@ questonMarks:SetScript("OnEvent", function()
   end
 end)
 
+-- Instance-only addons (2026-11-11): AbilityTimeline is LoadOnDemand (its .toc is patched by Update-ForeverAddons.ps1)
+-- and loaded here on entering a dungeon or raid, so it costs nothing while leveling in the open world.
+local INSTANCE_ADDONS = { "AbilityTimeline" }
+local instanceLoad = CreateFrame("Frame")
+instanceLoad:RegisterEvent("PLAYER_ENTERING_WORLD")
+instanceLoad:SetScript("OnEvent", function()
+  local inInstance, kind = IsInInstance()
+  if not (inInstance and (kind == "party" or kind == "raid")) then return end
+  for _, name in ipairs(INSTANCE_ADDONS) do
+    if not C_AddOns.IsAddOnLoaded(name) then
+      local ok, why = C_AddOns.LoadAddOn(name)
+      if not ok then print("|cff99e6f2ForeverTweaks|r could not load " .. name .. ": " .. tostring(why)) end
+    end
+  end
+end)
+
 -- Magic Eraser (2026-11-11): Auto-Vend off (Leatrix Plus already sells grays at merchants), no login chat line.
 -- The minimap button and one-click erase stay. Change later in its options (Shift + Right-click the button).
 local meSetup = CreateFrame("Frame")

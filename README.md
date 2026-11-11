@@ -115,6 +115,10 @@ Health and mana are shown as numbers (`statusText` 1, `statusTextDisplay` NUMERI
 - **Recalibrating** (after a resolution or UI-scale change): with the game closed, delete `region` from `tools\witchcraft-daemon\.local\config.json`. Then in game run `/run ForeverTweaksDB.witchCalibrated=nil` and `/reload`.
 - Only works when the game is launched from Playnite.
 
+### Instance-only addons
+
+AbilityTimeline is LoadOnDemand (`Update-ForeverAddons.ps1` re-adds `## LoadOnDemand: 1` to its .toc after each update). ForeverTweaks loads it when you enter a dungeon or raid (`INSTANCE_ADDONS` in `ForeverTweaks.lua`); it stays loaded until the next `/reload`.
+
 ### One-time setups
 
 Each one runs once and records a flag in `ForeverTweaksDB`; delete the flag to run it again.

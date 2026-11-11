@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- AbilityTimeline loads only in dungeons and raids (`INSTANCE_ADDONS`); its .toc is LoadOnDemand.
+
 - Queston Forever parked; Questie is the quest helper again. Removed the one-time step that turned off Questie's nameplate icons (`questiePlatesOff`). The Queston setups stay but do nothing while it isn't loaded.
 
 - `/ftperf`: the addons with the most slow frames this session, from the game's addon profiler, and the addons using the most memory.
