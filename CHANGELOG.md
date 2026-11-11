@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Queston Forever parked; Questie is the quest helper again. Removed the one-time step that turned off Questie's nameplate icons (`questiePlatesOff`). The Queston setups stay but do nothing while it isn't loaded.
+
+- `/ftperf`: the addons with the most slow frames this session, from the game's addon profiler, and the addons using the most memory.
+
+- Talents Forever: Ruzangrad's Ret build (popular #1 with Vindication, Precision at 41-48) is loaded into the planner at login whenever the stored code differs (`ForeverTweaksDB.tfBuild`).
+
 - Nameplates showed three quest markers at once. Threat Plates' quest widget (`ForeverTweaksDB.tpQuestOff`) and Questie's nameplate icons (`ForeverTweaksDB.questiePlatesOff`) are turned off once; Queston Forever's mark stays.
 - Queston Forever's plate mark is anchored to Threat Plates' health bar (when its side is "right"), so it sits right beside the bar instead of far off to the side.
 - MekkaBoy's minimap button joins the Leatrix hover group.

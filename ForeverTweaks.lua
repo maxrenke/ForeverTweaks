@@ -7,7 +7,46 @@ SlashCmdList.FOREVERTWEAKS = function()
     "/ftlayout (/qflayout) - re-apply the HUD layout",
     "/ftparty (/qfparty) - re-apply the party frame layout",
     "/ftdump (/qfdump) - dump Edit Mode systems for layout work",
+    "/ftperf - addons with the most slow frames (stutter hunting)",
   }) do print("|cff99e6f2ForeverTweaks|r " .. line) end
+end
+
+-- /ftperf (2026-11-11): the 8 loaded addons with the most frames over 10 ms this session, from the game's own profiler.
+SLASH_FTPERF1 = "/ftperf"
+SlashCmdList.FTPERF = function()
+  local P, M = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric
+  if not (P and P.GetAddOnMetric and M) or (P.IsEnabled and not P.IsEnabled()) then
+    print("|cff99e6f2ForeverTweaks|r the game's addon profiler is off")
+    return
+  end
+  local function num(name, metric)
+    local ok, v = pcall(P.GetAddOnMetric, name, M[metric])
+    return (ok and type(v) == "number" and not (issecretvalue and issecretvalue(v))) and v or 0
+  end
+  local t = {}
+  for i = 1, C_AddOns.GetNumAddOns() do
+    local name = C_AddOns.GetAddOnInfo(i)
+    if C_AddOns.IsAddOnLoaded(i) then
+      t[#t + 1] = { name, num(name, "CountTimeOver10Ms"), num(name, "CountTimeOver5Ms"), num(name, "PeakTime"), num(name, "RecentAverageTime") }
+    end
+  end
+  table.sort(t, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[3] > b[3] end)
+  print("|cff99e6f2ForeverTweaks|r addon: frames >10 ms / >5 ms, peak ms, recent avg ms")
+  for i = 1, math.min(8, #t) do
+    local e = t[i]
+    print(("  %s: %d / %d, %.1f, %.2f"):format(e[1], e[2], e[3], e[4], e[5]))
+  end
+  -- Memory: a big Lua heap makes each garbage-collection step slower, wherever it lands.
+  UpdateAddOnMemoryUsage()
+  local m, total = {}, 0
+  for _, e in ipairs(t) do
+    local kb = GetAddOnMemoryUsage(e[1]) or 0
+    total = total + kb
+    m[#m + 1] = { e[1], kb }
+  end
+  table.sort(m, function(a, b) return a[2] > b[2] end)
+  print(("|cff99e6f2ForeverTweaks|r memory: %.0f MB in addons, %.0f MB Lua heap"):format(total / 1024, collectgarbage("count") / 1024))
+  for i = 1, math.min(8, #m) do print(("  %s: %.1f MB"):format(m[i][1], m[i][2] / 1024)) end
 end
 -- Vanilla quests (ID in ForeverTweaksVanilla) are accepted and turned in automatically.
 -- Everything else opens normally. Hold Shift at the NPC to handle a quest by hand.
@@ -210,20 +249,6 @@ questonMarks:SetScript("OnEvent", function()
     mark:ClearAllPoints()
     mark:SetPoint("LEFT", bar, "RIGHT", width / 2 + 4, 0)
   end
-end)
-
--- Questie (2026-11-10): no quest icons on nameplates; Queston Forever's plate marks are the only ones.
-local questiePlates = CreateFrame("Frame")
-questiePlates:RegisterEvent("PLAYER_LOGIN")
-questiePlates:SetScript("OnEvent", function()
-  if ForeverTweaksDB.questiePlatesOff then return end
-  C_Timer.After(3, function()
-    if not (Questie and Questie.db and Questie.db.profile) then return end
-    Questie.db.profile.nameplateEnabled = false
-    local np = QuestieLoader and QuestieLoader:ImportModule("QuestieNameplate")
-    if np and np.HideCurrentFrames then np:HideCurrentFrames() end
-    ForeverTweaksDB.questiePlatesOff = true
-  end)
 end)
 
 -- Magic Eraser (2026-11-11): Auto-Vend off (Leatrix Plus already sells grays at merchants), no login chat line.
@@ -576,6 +601,29 @@ platyImport:SetScript("OnEvent", function()
     if ForeverTweaksDB.platyImport[me] then return end
     local ok, err = pcall(Platynator.API.ImportString, [[PLATY!1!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]], "Jamestone")
     if ok then ForeverTweaksDB.platyImport[me] = true else print("ForeverTweaks: Platynator import failed: " .. tostring(err)) end
+  end)
+end)
+
+-- Talents Forever (2026-11-11): load Ruzangrad's Ret build into the planner. Popular #1 (12/8/31) with Vindication kept
+-- instead of Unyielding Faith for leveling, Precision at 41-48. Runs again whenever TF_BUILD changes.
+local TF_BUILD = "paladin/60/050050002-503-05233101201301351-jkmpql2stlwvnxyRTBEI-12"
+local tfBuild = CreateFrame("Frame")
+tfBuild:RegisterEvent("PLAYER_LOGIN")
+tfBuild:SetScript("OnEvent", function()
+  if UnitName("player") ~= "Ruzangrad" then return end
+  C_Timer.After(3, function()
+    local api = TalentsForeverBook and TalentsForeverBook.API
+    if not (api and api.ImportCode and api.GetPlanCode) then return end
+    local me = UnitName("player") .. "-" .. GetRealmName()
+    ForeverTweaksDB.tfBuild = ForeverTweaksDB.tfBuild or {}
+    if ForeverTweaksDB.tfBuild[me] == TF_BUILD then return end
+    local ok, err = api.ImportCode(TF_BUILD)
+    if ok then
+      ForeverTweaksDB.tfBuild[me] = TF_BUILD
+      print("ForeverTweaks: Talents Forever build loaded: " .. tostring(api.GetPlanCode()))
+    else
+      print("ForeverTweaks: Talents Forever import failed: " .. tostring(err))
+    end
   end)
 end)
 

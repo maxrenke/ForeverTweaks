@@ -24,6 +24,8 @@ Then enable **ForeverTweaks** in the AddOns list at character select. A new addo
 | `/ftparty` | `/qfparty` | Re-applies the party frame layout |
 | `/ftdump` | `/qfdump` | Saves Edit Mode systems, enums and frames near screen center into `ForeverTweaksDB.dump` (`/reload` writes it to disk) |
 
+| `/ftperf` | | Lists the 8 loaded addons with the most frames over 10 ms this session (game's addon profiler), then the 8 using the most memory, to find stutter |
+
 All layout commands refuse to run in combat.
 
 ## Features
@@ -121,11 +123,11 @@ Each one runs once and records a flag in `ForeverTweaksDB`; delete the flag to r
 |---|---|---|
 | `okfBack[char]` | Per character | One Key Fishing: K casts, Shift-K toggles fishing mode; removed Stand and Fish's macro; turned lures, container opening and the indicator on |
 | `wpuiNav` | Account | Waypoint UI: off-screen navigator at a fixed 300% distance, dynamic distance off |
+| `tfBuild[char]` | Ruzangrad | Talents Forever: loads the Ret build code (`TF_BUILD` in `ForeverTweaks.lua`) into the planner; stores the code, so changing `TF_BUILD` loads the new one at the next login |
 | `platyImport[char]` | Per character | Platynator: imports the Jamestone profile ([wago.io/xFmq0meO5](https://wago.io/xFmq0meO5)) through `Platynator.API.ImportString` |
 | `platyNameSmall` | Account | Platynator: NPC name text (`creatureName`) scaled to 75% in every design, before Platynator builds its nameplates |
 | `tpSetup` | Account | Threat Plates: nameplates 20% smaller (unit-type and threat scales), no cast-target name under the cast bar; applied before Threat Plates builds its plates |
 | `tpQuestOff` | Account | Threat Plates: quest icon widget off (Queston Forever marks quest mobs) |
-| `questiePlatesOff` | Account | Questie: nameplate quest icons off (Queston Forever marks quest mobs) |
 | `questonMinimap` | Account | Queston Forever: minimap shows only turn-in pins (objective dots and available quests stay on the world map) |
 | `questonSetup` | Account | Queston Forever: selecting a quest sets no waypoint and doesn't super-track it, so Follow The Arrow keeps the waypoint |
 | `magicEraserSetup` | Account | Magic Eraser: Auto-Vend off (Leatrix Plus sells grays) and no login chat line |
