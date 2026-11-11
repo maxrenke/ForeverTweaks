@@ -62,8 +62,8 @@ f:SetScript("OnEvent", function(_, event, arg)
   end
 end)
 
+-- The old /qf alias was dropped (2026-11-07): Queston Forever uses /qf.
 SLASH_QUESTFILTER1 = "/ftquests"
-SLASH_QUESTFILTER2 = "/qf"
 SlashCmdList.QUESTFILTER = function()
   ForeverTweaksDB.enabled = not ForeverTweaksDB.enabled
   print("ForeverTweaks quest automation " .. (ForeverTweaksDB.enabled and "on" or "off"))
@@ -113,6 +113,9 @@ local WRAP = {
   { "WidsithRecordingIcon", "Widsith", "Interface\\AddOns\\Widsith\\media\\flame" },
   { "PallySealCooldownsMinimapButton", "Pally Seals", "Interface\\Icons\\Spell_Holy_SealOfMight" },
   { "OneKeyFishingMinimapButton", "One Key Fishing", "Interface\\Icons\\Trade_Fishing" },
+  { "QuestonMinimapButton", "Queston", "Interface\\AddOns\\QuestonForever\\Media\\Queston-Q-Round-Active.png" },
+  { "MailworthyMinimapButton", "Mailworthy", "Interface\\AddOns\\Mailworthy\\Textures\\Icon" },
+  { "MekkaBoyMinimapButton", "MekkaBoy", "Interface\\AddOns\\MekkaBoy\\Art\\icon.tga" },
   -- LootGoblin's button has no global name: find it among the Minimap children by the fields it sets
   { function()
       for _, c in ipairs({ Minimap:GetChildren() }) do
@@ -154,6 +157,144 @@ wpuiNav:SetScript("OnEvent", function()
   WaypointDB_Global.NavigatorDynamicDistance = false
   WaypointDB_Global.NavigatorDistance = 3
   ForeverTweaksDB.wpuiNav = true
+end)
+
+-- Queston Forever (2026-11-07): tracking only, Follow The Arrow does the navigating. Selecting a quest in
+-- Queston no longer sets a waypoint or super-tracks the quest, so FTA's waypoint arrow is never replaced.
+-- Runs once; change later in /qf > Navigation and addons.
+local questonSetup = CreateFrame("Frame")
+questonSetup:RegisterEvent("PLAYER_LOGIN")
+questonSetup:SetScript("OnEvent", function()
+  if ForeverTweaksDB.questonSetup then return end
+  C_Timer.After(3, function()
+    local q = _G.QuestonForever
+    if not (q and type(q.db) == "table" and type(q.db.integrations) == "table") then return end
+    q.db.integrations.waypointOnFocus = false
+    q.db.integrations.waypointOnAutoFocus = false
+    q.db.integrations.nativeQuestSelection = "never"
+    ForeverTweaksDB.questonSetup = true
+  end)
+end)
+
+-- Queston Forever (2026-11-10): the minimap keeps only turn-in pins. Objective dots and available-quest
+-- marks buried the gathering nodes; they stay on the world map. Runs once; change in /qf > Map.
+local questonMinimap = CreateFrame("Frame")
+questonMinimap:RegisterEvent("PLAYER_LOGIN")
+questonMinimap:SetScript("OnEvent", function()
+  if ForeverTweaksDB.questonMinimap then return end
+  C_Timer.After(3, function()
+    local q = _G.QuestonForever
+    if not (q and type(q.db) == "table" and type(q.db.map) == "table") then return end
+    q.db.map.objectivesMinimap = false
+    q.db.map.availableMinimap = false
+    local pins = q.modules and q.modules.MapPins
+    if pins and pins.Rebuild then pcall(pins.Rebuild, pins) end
+    ForeverTweaksDB.questonMinimap = true
+  end)
+end)
+
+-- Queston Forever (2026-11-10): its plate mark sits beside Blizzard's (hidden, wider) health bar, so with
+-- Threat Plates it floated far right of the visible bar. Anchor it to Threat Plates' bar instead.
+local questonMarks = CreateFrame("Frame")
+questonMarks:RegisterEvent("PLAYER_LOGIN")
+questonMarks:SetScript("OnEvent", function()
+  local q = _G.QuestonForever
+  local marks = q and q.PlateMarks
+  if not (marks and marks.Anchor) then return end
+  local orig = marks.Anchor
+  marks.Anchor = function(self, mark, plate, width)
+    local side = q.db and q.db.plateMarks and q.db.plateMarks.side or "right"
+    local tp = plate and rawget(plate, "TPFrame")
+    local bar = tp and tp.visual and tp.visual.healthbar
+    if side ~= "right" or not (bar and bar:IsShown()) then return orig(self, mark, plate, width) end
+    mark:ClearAllPoints()
+    mark:SetPoint("LEFT", bar, "RIGHT", width / 2 + 4, 0)
+  end
+end)
+
+-- Questie (2026-11-10): no quest icons on nameplates; Queston Forever's plate marks are the only ones.
+local questiePlates = CreateFrame("Frame")
+questiePlates:RegisterEvent("PLAYER_LOGIN")
+questiePlates:SetScript("OnEvent", function()
+  if ForeverTweaksDB.questiePlatesOff then return end
+  C_Timer.After(3, function()
+    if not (Questie and Questie.db and Questie.db.profile) then return end
+    Questie.db.profile.nameplateEnabled = false
+    local np = QuestieLoader and QuestieLoader:ImportModule("QuestieNameplate")
+    if np and np.HideCurrentFrames then np:HideCurrentFrames() end
+    ForeverTweaksDB.questiePlatesOff = true
+  end)
+end)
+
+-- Magic Eraser (2026-11-11): Auto-Vend off (Leatrix Plus already sells grays at merchants), no login chat line.
+-- The minimap button and one-click erase stay. Change later in its options (Shift + Right-click the button).
+local meSetup = CreateFrame("Frame")
+meSetup:RegisterEvent("PLAYER_LOGIN")
+meSetup:SetScript("OnEvent", function()
+  if ForeverTweaksDB.magicEraserSetup then return end
+  C_Timer.After(3, function()
+    local aceDB = LibStub and LibStub("AceDB-3.0", true)
+    for d in pairs(aceDB and aceDB.db_registry or {}) do
+      if MagicEraserDB ~= nil and d.sv == MagicEraserDB then
+        d.profile.autoVendEnabled = false
+        d.profile.showWelcome = false
+        ForeverTweaksDB.magicEraserSetup = true
+      end
+    end
+  end)
+end)
+
+-- Threat Plates (2026-11-07): every nameplate 20% smaller (unit-type and threat scales) and no name of the
+-- cast's target under the cast bar. Runs once, right after Threat Plates creates its database (before it
+-- builds any plate). Change later in /tptp.
+local tpSetup = CreateFrame("Frame")
+tpSetup:RegisterEvent("ADDON_LOADED")
+tpSetup:SetScript("OnEvent", function(self, _, name)
+  if name ~= "TidyPlates_ThreatPlates" then return end
+  self:UnregisterEvent("ADDON_LOADED")
+  local function apply()
+    if type(ForeverTweaksDB) ~= "table" or (ForeverTweaksDB.tpSetup and ForeverTweaksDB.tpQuestOff) then return end
+    local aceDB = LibStub and LibStub("AceDB-3.0", true)
+    local db
+    for d in pairs(aceDB and aceDB.db_registry or {}) do if d.sv == ThreatPlatesDB then db = d end end
+    if not db then return end
+    local p = db.profile
+    -- 2026-11-10: Queston Forever marks quest mobs on the plate; Threat Plates' own quest icon doubled it.
+    if not ForeverTweaksDB.tpQuestOff then
+      p.questWidget.ON = false
+      ForeverTweaksDB.tpQuestOff = true
+    end
+    if ForeverTweaksDB.tpSetup then return end
+    -- Explicit keys: AceDB serves unchanged defaults through a metatable, so pairs() would miss them.
+    -- Target/NonTarget/NoTarget are offsets added to these, so they stay.
+    local s = p.nameplate.scale
+    for _, k in ipairs({ "Totem", "Marked", "CastingUnit", "CastingEnemyUnit", "MouseoverUnit", "FriendlyPlayer",
+        "FriendlyNPC", "Neutral", "EnemyPlayer", "EnemyNPC", "Elite", "Boss", "Guardian", "Pet", "Minus", "Tapped" }) do
+      if type(s[k]) == "number" then s[k] = s[k] * 0.8 end
+    end
+    for role, keys in pairs({ dps = { "LOW", "MEDIUM", "HIGH" }, tank = { "LOW", "MEDIUM", "HIGH", "OFFTANK" } }) do
+      local t = p.threat[role].scale
+      for _, k in ipairs(keys) do if type(t[k]) == "number" then t[k] = t[k] * 0.8 end end
+    end
+    p.settings.castbar.CastTarget.Show = false
+    ForeverTweaksDB.tpSetup = true
+  end
+  if ThreatPlatesDB ~= nil then apply() end
+  if TidyPlatesThreat then hooksecurefunc(TidyPlatesThreat, "OnInitialize", apply) end
+end)
+
+-- ItemRack Universal (2026-11-07): cooldown numbers on its buttons and set names in item tooltips.
+-- Runs once, after ItemRack's own PLAYER_LOGIN setup; change later in /itemrack options.
+local itemRackSetup = CreateFrame("Frame")
+itemRackSetup:RegisterEvent("PLAYER_LOGIN")
+itemRackSetup:SetScript("OnEvent", function()
+  if ForeverTweaksDB.itemRackSetup then return end
+  C_Timer.After(3, function()
+    if type(ItemRackSettings) ~= "table" then return end
+    ItemRackSettings.CooldownCount = "ON"
+    ItemRackSettings.ShowSetInTooltip = "ON"
+    ForeverTweaksDB.itemRackSetup = true
+  end)
 end)
 
 -- One Key Fishing back as the only fishing addon (2026-11-05, Stand and Fish parked): K = fishing action,
@@ -371,6 +512,57 @@ statusText:SetScript("OnEvent", function()
   SetCVar("statusText", "1")
   SetCVar("statusTextDisplay", "NUMERIC")
   ForeverTweaksDB.statusText = true
+end)
+
+-- Witchcraft (2026-11-07): the daemon is started by Playnite when WoW launches (repo\Start-WitchcraftForWoW.ps1).
+-- First login ever: show the calibration strip for 40 s while the launcher captures it, then reload.
+-- Every login after that: run /witch bindprobe once out of combat.
+local witch = CreateFrame("Frame")
+witch:RegisterEvent("PLAYER_LOGIN")
+witch:SetScript("OnEvent", function()
+  local ace = LibStub and LibStub("AceAddon-3.0", true)
+  local W = ace and ace:GetAddon("Witchcraft", true)
+  if not (W and W.HandleSlash) then return end
+  if not ForeverTweaksDB.witchCalibrated then
+    C_Timer.After(5, function()
+      W:HandleSlash("calibrate")
+      print("ForeverTweaks: calibrating Witchcraft, keep WoW in front and the top-left strip uncovered")
+      C_Timer.After(40, function()
+        W:HandleSlash("calibrate off")
+        ForeverTweaksDB.witchCalibrated = true
+        -- ReloadUI needs a click or key press; calling it from a timer is blocked
+        StaticPopupDialogs.FT_WITCH_RELOAD = { text = "Witchcraft is calibrated. Reload the UI to connect it?",
+          button1 = RELOADUI or "Reload", button2 = CANCEL, OnAccept = function() ReloadUI() end,
+          timeout = 0, whileDead = true, hideOnEscape = true }
+        StaticPopup_Show("FT_WITCH_RELOAD")
+      end)
+    end)
+    return
+  end
+  local function probe()
+    if InCombatLockdown() then C_Timer.After(5, probe) return end
+    W:HandleSlash("bindprobe")
+  end
+  C_Timer.After(6, probe)
+end)
+
+-- Platynator (2026-11-07): NPC name text 25% smaller in every design, once. Runs at Platynator's ADDON_LOADED,
+-- after its saved variables exist but before Platynator builds its nameplates (this handler was registered first).
+local platyName = CreateFrame("Frame")
+platyName:RegisterEvent("ADDON_LOADED")
+platyName:SetScript("OnEvent", function(self, _, name)
+  if name ~= "Platynator" then return end
+  self:UnregisterEvent("ADDON_LOADED")
+  if type(ForeverTweaksDB) ~= "table" or ForeverTweaksDB.platyNameSmall or type(PLATYNATOR_CONFIG) ~= "table" then return end
+  local function walk(t)
+    for _, v in pairs(t) do
+      if type(v) == "table" then
+        if v.kind == "creatureName" then v.scale = (v.scale or 1) * 0.75 else walk(v) end
+      end
+    end
+  end
+  walk(PLATYNATOR_CONFIG)
+  ForeverTweaksDB.platyNameSmall = true
 end)
 
 -- Platynator (2026-11-06): import the Jamestone profile (wago.io/xFmq0meO5, built for WoW Forever) once per character.

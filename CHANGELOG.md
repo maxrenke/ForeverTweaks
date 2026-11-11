@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- Nameplates showed three quest markers at once. Threat Plates' quest widget (`ForeverTweaksDB.tpQuestOff`) and Questie's nameplate icons (`ForeverTweaksDB.questiePlatesOff`) are turned off once; Queston Forever's mark stays.
+- Queston Forever's plate mark is anchored to Threat Plates' health bar (when its side is "right"), so it sits right beside the bar instead of far off to the side.
+- MekkaBoy's minimap button joins the Leatrix hover group.
+- Queston Forever's minimap shows only turn-in pins; objective dots and available-quest marks hid gathering nodes (`ForeverTweaksDB.questonMinimap`).
+- Magic Eraser: Auto-Vend and the login chat line turned off once (`ForeverTweaksDB.magicEraserSetup`); Leatrix Plus keeps selling grays.
+
+## 1.1.0 - 2026-11-07
+
+- Mailworthy's minimap button joins the Leatrix hover group.
+- Threat Plates: nameplates 20% smaller and no cast-target name under the cast bar, applied once (`ForeverTweaksDB.tpSetup`).
+- Queston Forever: selecting a quest no longer sets a waypoint or super-tracks it (`ForeverTweaksDB.questonSetup`), so Follow The Arrow's waypoint stays. Its minimap button joins the Leatrix hover group.
+- Dropped the `/qf` alias for `/ftquests`; Queston Forever uses `/qf`.
+- ItemRack Universal: cooldown numbers and set names in tooltips turned on once (`ForeverTweaksDB.itemRackSetup`).
+- Platynator: NPC name text 25% smaller in every design, applied once (`ForeverTweaksDB.platyNameSmall`).
+
+- Witchcraft auto-connect:
+  - On the first login, the calibration strip is shown for 40 s, then a popup offers a reload (`ForeverTweaksDB.witchCalibrated`). Calling `ReloadUI()` from a timer is blocked ("Interface actions failed because of this AddOn").
+  - On every login after that, `/witch bindprobe` runs once out of combat.
+  - The daemon itself is started and stopped by Playnite with the game.
+
 ## 1.0.1 - 2026-11-07
 
 - Fixed a Lua error, "secret number value ... tainted by ForeverTweaks", in the party frames:

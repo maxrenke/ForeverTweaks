@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: ForeverTweaks
 ## Notes: Personal tweaks for WoW Forever: vanilla quest automation, macros, minimap icons, HUD and party frame layout, one-time addon setup.
-## Version: 1.0.0
+## Version: 1.1.0
 ## Author: maxrenke
 ## SavedVariables: ForeverTweaksDB
 

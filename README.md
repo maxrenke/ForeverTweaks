@@ -19,7 +19,7 @@ Then enable **ForeverTweaks** in the AddOns list at character select. A new addo
 | Command | Old alias | What it does |
 |---|---|---|
 | `/ft` | | Lists the commands |
-| `/ftquests` | `/qf` | Turns vanilla quest automation on or off |
+| `/ftquests` | | Turns vanilla quest automation on or off (the old `/qf` alias was dropped; Queston Forever uses `/qf`) |
 | `/ftlayout` | `/qflayout` | Re-applies the HUD layout (Edit Mode plus addon positions), then `/reload` |
 | `/ftparty` | `/qfparty` | Re-applies the party frame layout |
 | `/ftdump` | `/qfdump` | Saves Edit Mode systems, enums and frames near screen center into `ForeverTweaksDB.dump` (`/reload` writes it to disk) |
@@ -63,6 +63,9 @@ Leatrix Plus hides LibDBIcon minimap buttons until you hover over the minimap. S
 - Widsith
 - Pally Seal Cooldowns
 - One Key Fishing
+- Queston Forever
+- Mailworthy
+- MekkaBoy
 - LootGoblin, found among the Minimap's children because its button has no global name
 
 ### HUD layout (`/ftlayout`)
@@ -95,6 +98,21 @@ A "you last" sort is therefore not possible without that error. `/ftlayout` stil
 
 Health and mana are shown as numbers (`statusText` 1, `statusTextDisplay` NUMERIC). This is set once (`ForeverTweaksDB.statusText`) and can be changed in Options > Interface.
 
+### Witchcraft auto-connect
+
+**Turned off (2026-11-07).** The Witchcraft addon and its helper addons are disabled, and `$WitchcraftEnabled = $false` in the Playnite extension stops the daemon from starting. To turn it back on, re-enable the addons and set that flag to `$true`. The login code below does nothing while the Witchcraft addon isn't loaded.
+
+[WITCHCRAFT](https://github.com/Geraldlol/witchcraft) (Claude Code inside the game) normally needs a few manual steps each session. Here they are automatic:
+
+- **Outside the game:** Playnite's script extension (`%APPDATA%\Playnite\Extensions\ClassCodexUpdater`) runs `C:\Users\m_ren\repos\witchcraft\Start-WitchcraftForWoW.ps1`:
+  - When WoW Forever starts, it starts the daemon with a Claude tab working in this repository.
+  - When the game exits, it stops the daemon.
+  - The script logs to `tools\witchcraft-daemon\.local\launcher.log`.
+- **First login:** ForeverTweaks shows the calibration strip for 40 s while the launcher captures it, then shows a popup with a Reload button (`ForeverTweaksDB.witchCalibrated`). A reload can't be triggered from a timer; Forever blocks it. Keep WoW in front with the top-left corner uncovered.
+- **Every login:** `/witch bindprobe` runs once out of combat.
+- **Recalibrating** (after a resolution or UI-scale change): with the game closed, delete `region` from `tools\witchcraft-daemon\.local\config.json`. Then in game run `/run ForeverTweaksDB.witchCalibrated=nil` and `/reload`.
+- Only works when the game is launched from Playnite.
+
 ### One-time setups
 
 Each one runs once and records a flag in `ForeverTweaksDB`; delete the flag to run it again.
@@ -104,6 +122,14 @@ Each one runs once and records a flag in `ForeverTweaksDB`; delete the flag to r
 | `okfBack[char]` | Per character | One Key Fishing: K casts, Shift-K toggles fishing mode; removed Stand and Fish's macro; turned lures, container opening and the indicator on |
 | `wpuiNav` | Account | Waypoint UI: off-screen navigator at a fixed 300% distance, dynamic distance off |
 | `platyImport[char]` | Per character | Platynator: imports the Jamestone profile ([wago.io/xFmq0meO5](https://wago.io/xFmq0meO5)) through `Platynator.API.ImportString` |
+| `platyNameSmall` | Account | Platynator: NPC name text (`creatureName`) scaled to 75% in every design, before Platynator builds its nameplates |
+| `tpSetup` | Account | Threat Plates: nameplates 20% smaller (unit-type and threat scales), no cast-target name under the cast bar; applied before Threat Plates builds its plates |
+| `tpQuestOff` | Account | Threat Plates: quest icon widget off (Queston Forever marks quest mobs) |
+| `questiePlatesOff` | Account | Questie: nameplate quest icons off (Queston Forever marks quest mobs) |
+| `questonMinimap` | Account | Queston Forever: minimap shows only turn-in pins (objective dots and available quests stay on the world map) |
+| `questonSetup` | Account | Queston Forever: selecting a quest sets no waypoint and doesn't super-track it, so Follow The Arrow keeps the waypoint |
+| `magicEraserSetup` | Account | Magic Eraser: Auto-Vend off (Leatrix Plus sells grays) and no login chat line |
+| `itemRackSetup` | Account | ItemRack Universal: cooldown numbers on its buttons, set names in item tooltips |
 | `detailsTheme[char]` | Per character | Details!: WoW Forever theme (see below) |
 | `partyLayout[char]` | Per character | Party frame layout |
 | `barsStacked` | Account | Action bar stacking |
