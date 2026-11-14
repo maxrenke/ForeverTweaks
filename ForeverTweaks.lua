@@ -294,7 +294,7 @@ tpSetup:SetScript("OnEvent", function(self, _, name)
   if name ~= "TidyPlates_ThreatPlates" then return end
   self:UnregisterEvent("ADDON_LOADED")
   local function apply()
-    if type(ForeverTweaksDB) ~= "table" or (ForeverTweaksDB.tpSetup and ForeverTweaksDB.tpQuestOff) then return end
+    if type(ForeverTweaksDB) ~= "table" or (ForeverTweaksDB.tpSetup and ForeverTweaksDB.tpQuestOff and ForeverTweaksDB.tpQuestOn) then return end
     local aceDB = LibStub and LibStub("AceDB-3.0", true)
     local db
     for d in pairs(aceDB and aceDB.db_registry or {}) do if d.sv == ThreatPlatesDB then db = d end end
@@ -304,6 +304,11 @@ tpSetup:SetScript("OnEvent", function(self, _, name)
     if not ForeverTweaksDB.tpQuestOff then
       p.questWidget.ON = false
       ForeverTweaksDB.tpQuestOff = true
+    end
+    -- 2026-11-13: Queston is parked, so Threat Plates' quest icon marks quest mobs again.
+    if not ForeverTweaksDB.tpQuestOn then
+      p.questWidget.ON = true
+      ForeverTweaksDB.tpQuestOn = true
     end
     if ForeverTweaksDB.tpSetup then return end
     -- Explicit keys: AceDB serves unchanged defaults through a metatable, so pairs() would miss them.
@@ -671,5 +676,44 @@ detailsTheme:SetScript("OnEvent", function()
       inst:SaveMainWindowPosition()
     end)
     if ok then ForeverTweaksDB.detailsTheme[me] = true else print("ForeverTweaks: Details theme failed: " .. tostring(err)) end
+  end)
+end)
+
+-- Follow The Arrow (2026-11-13): a flat, smaller guide arrow in place of FTA's bulky 3D sprite. FTA still
+-- picks the heading (its sprite cell) and the color; this swaps the texture, rotates it to that heading and
+-- shrinks it. FTA's own arrival (down) arrow and status images are left alone.
+local ftaArrow = CreateFrame("Frame")
+ftaArrow:RegisterEvent("PLAYER_LOGIN")
+ftaArrow:SetScript("OnEvent", function()
+  C_Timer.After(2, function()
+    local f = FTA_GuideArrow
+    local holder = f and f:GetChildren()
+    local tex = holder and holder:GetRegions()
+    if not (tex and tex.SetRotation) then return end
+    local CLEAN, SIZE, CELLS = "Interface\\AddOns\\ForeverTweaks\\Media\\ArrowClean.tga", 44, 108
+    local FTA_UP = "Interface\\AddOns\\FollowTheArrow\\Images\\ArrowV2Test.tga"
+    f:HookScript("OnUpdate", function()
+      local cell = tex._ftaSpriteCell
+      local arrived = false
+      for _, r in ipairs({ f:GetRegions() }) do
+        if r.GetText and r:GetText() == "Arrived" then arrived = true break end
+      end
+      if arrived or not cell or not tex:IsShown() then
+        if tex._ftClean then  -- hand FTA back its own sprite as it left it
+          tex._ftClean = nil; tex:SetRotation(0); tex:SetSize(80, 80); tex:SetTexture(FTA_UP); tex._ftaSpriteCell = nil
+          tex:ClearAllPoints(); tex:SetPoint("CENTER", holder, "CENTER", 0, 0)
+        end
+        return
+      end
+      if not tex._ftClean then
+        if not tex:SetTexture(CLEAN) then return end
+        tex._ftClean = true
+        -- sit at the bottom of FTA's 80px frame, right above its distance text
+        tex:ClearAllPoints(); tex:SetPoint("BOTTOM", holder, "BOTTOM", 0, 2)
+      end
+      tex:SetTexCoord(0, 1, 0, 1)
+      tex:SetSize(SIZE, SIZE)
+      tex:SetRotation(cell / CELLS * 2 * math.pi)
+    end)
   end)
 end)
