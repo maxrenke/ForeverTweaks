@@ -717,3 +717,22 @@ ftaArrow:SetScript("OnEvent", function()
     end)
   end)
 end)
+
+-- TUI Compass (2026-11-16): the compass ignores the map waypoint, so mirror it (map pin, Follow The Arrow,
+-- Shortest Path) into the compass's one custom marker. Clearing the waypoint only clears a marker made here.
+local compassPin = CreateFrame("Frame")
+compassPin:RegisterEvent("PLAYER_ENTERING_WORLD")
+compassPin:RegisterEvent("USER_WAYPOINT_UPDATED")
+compassPin:SetScript("OnEvent", function()
+  local C = WarcraftCompass
+  if not (C and C.Custom and C.db) then return end
+  local cur, wp = C.db.custom, C_Map.GetUserWaypoint()
+  if not wp then
+    if cur and cur.ftPin then C.Custom.Clear() end
+    return
+  end
+  local x, y = wp.position:GetXY()
+  x, y = x * 100, y * 100
+  if cur and cur.map == wp.uiMapID and math.abs(cur.x - x) < .05 and math.abs(cur.y - y) < .05 then return end
+  if C.Custom.Set(wp.uiMapID, x, y) and C.db.custom then C.db.custom.ftPin = true end
+end)
