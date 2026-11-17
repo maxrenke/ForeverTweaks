@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Quest automation also works at quest-greeting NPCs (several quests, no gossip text), which only fire `QUEST_GREETING`; before, those were never picked up or turned in.
+
 - AbilityTimeline loads only in dungeons and raids (`INSTANCE_ADDONS`); its .toc is LoadOnDemand.
 
 - Queston Forever parked; Questie is the quest helper again. Removed the one-time step that turned off Questie's nameplate icons (`questiePlatesOff`). The Queston setups stay but do nothing while it isn't loaded.

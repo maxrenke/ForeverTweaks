@@ -62,6 +62,7 @@ end
 
 f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("GOSSIP_SHOW")
+f:RegisterEvent("QUEST_GREETING")
 f:RegisterEvent("QUEST_DETAIL")
 f:RegisterEvent("QUEST_PROGRESS")
 f:RegisterEvent("QUEST_COMPLETE")
@@ -86,6 +87,24 @@ f:SetScript("OnEvent", function(_, event, arg)
     for _, q in ipairs(C_GossipInfo.GetAvailableQuests()) do
       if vanilla(q.questID) then
         C_GossipInfo.SelectAvailableQuest(q.questID)
+        return
+      end
+    end
+  elseif event == "QUEST_GREETING" then
+    -- NPCs with several quests and no gossip text (e.g. Gryan Stoutmantle) use the greeting panel.
+    -- Without a quest ID here, a quest is opened and the detail/progress step checks it is vanilla.
+    for i = 1, GetNumActiveQuests() do
+      local _, isComplete = GetActiveTitle(i)
+      local id = GetActiveQuestID and GetActiveQuestID(i)
+      if isComplete and (not id or vanilla(id)) then
+        SelectActiveQuest(i)
+        return
+      end
+    end
+    for i = 1, GetNumAvailableQuests() do
+      local id = select(5, GetAvailableQuestInfo(i))
+      if not id or vanilla(id) then
+        SelectAvailableQuest(i)
         return
       end
     end
