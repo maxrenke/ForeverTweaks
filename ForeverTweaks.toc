@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: ForeverTweaks
-## Notes: Personal tweaks for WoW Forever: vanilla quest automation, macros, minimap icons, HUD and party frame layout, one-time addon setup.
+## Notes: Personal tweaks for WoW Forever: vanilla quest automation, Judge Cycle macro, minimap icons, HUD and party frame layout.
 ## Version: 1.1.0
 ## Author: maxrenke
 ## SavedVariables: ForeverTweaksDB

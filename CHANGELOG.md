@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Minimap: Follow The Arrow, Weather Forecast, Happy Camper and PlateSCT buttons join the Leatrix hover group; Bejeweled and Bejewelcraft buttons are hidden.
+
+- GearedForever loads on demand: `/geared` or `/gf` loads it and replays its login setup.
+
+- Trimmed to the features that act every session (774 to 357 lines). Removed one-time setups that have all run (Waypoint UI, Magic Eraser, Threat Plates, ItemRack, One Key Fishing keys, bar stacking, party role sort, player frame numbers, Talents Forever build) and code for parked addons (Queston Forever, Platynator, Pally Seal Cooldowns, Details!, TUI Compass, LootGoblin). Dropped `/ftdump` and the macro restore list (the macros exist). Saved variables cleaned to `enabled`, `icons` and `witchCalibrated`.
+
+- New account macro Judge Cycle (Judgement icon): `/castsequence reset=target` Seal of the Crusader, Judgement, Seal of Righteousness, Judgement. Placed once per Paladin on the main-bar button bound to G when that button is empty.
+
+- ForeverThreat's `/ft` alias becomes `/fthreat`, so `/ft` stays ForeverTweaks' help.
+
 - Quest automation also works at quest-greeting NPCs (several quests, no gossip text), which only fire `QUEST_GREETING`; before, those were never picked up or turned in.
 
 - AbilityTimeline loads only in dungeons and raids (`INSTANCE_ADDONS`); its .toc is LoadOnDemand.
